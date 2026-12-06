@@ -56,6 +56,23 @@ function downloadFile(url, dest, onProgress) {
         if (res.statusCode !== 200) { res.resume(); return reject(new Error(`HTTP ${res.statusCode}`)); }
         const total = parseInt(res.headers["content-length"] || "0", 10);
         let received = 0;
+        // ── MPC-HC link ────────────────────────────────────────────────────────────
+app.get("/api/mpc-hc-link", (req, res) => {
+  const gamePath = req.query.path; // e.g. C:\Games\Buzz!.iso
+  if (!gamePath) {
+    return res.status(400).json({ ok: false, error: "missing path" });
+  }
+
+  // Build a minimal MPC-HC playlist that points to the game file.
+  const playlist = `#EXTM3U\n${gamePath}\n`;
+
+  res.setHeader("Content-Type", "audio/x-mpegurl");
+  res.setHeader(
+    "Content-Disposition",
+    'attachment; filename="buzzcast-game.m3u"'
+  );
+  res.send(playlist);
+});
         const tmp = dest + ".tmp";
         const file = fs.createWriteStream(tmp);
         res.on("data", (chunk) => { received += chunk.length; if (total) onProgress(Math.round(received / total * 100)); });
